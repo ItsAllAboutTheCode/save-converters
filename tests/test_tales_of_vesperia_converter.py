@@ -59,6 +59,7 @@ class TestConvertVesperiaSave(TestCase):
             add_commands(parser)
             test_args = parser.parse_args(
                 [
+                    "convert-save",
                     "-i",
                     str(test_file),
                     "-o",
@@ -128,6 +129,7 @@ class TestConvertVesperiaSave(TestCase):
             add_commands(parser)
             test_args = parser.parse_args(
                 [
+                    "convert",
                     "-i",
                     str(test_file),
                     "-o",

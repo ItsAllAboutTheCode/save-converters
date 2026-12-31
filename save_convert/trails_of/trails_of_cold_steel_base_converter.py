@@ -7,7 +7,7 @@ import pathlib
 from abc import ABC
 from compression import zstd
 from io import BytesIO
-from typing import Any, cast, override
+from typing import cast, override
 
 from save_convert.save_converter_base import (
     PC_TO_PS4_CONVERT_FORMAT,
@@ -15,6 +15,7 @@ from save_convert.save_converter_base import (
     PS4_TO_PC_CONVERT_FORMAT,
     PS5_TO_PC_CONVERT_FORMAT,
     ConvertFormat,
+    ConvertFormatActionCreator,
     SaveConvertBase,
 )
 
@@ -349,29 +350,10 @@ def add_argparse_commands(parser: argparse.ArgumentParser) -> None:
         help="Output path to save file. Defaults to <input-file-path>.<target-format> if not specified",
     )
 
-    class ConvertFormatAction(argparse.Action):
-        def __init__(self, option_strings, dest, nargs=None, **kwargs):  # pyright: ignore[reportUnknownParameterType, reportMissingParameterType]
-            if nargs is not None:
-                raise ValueError("nargs not allowed")
-            super().__init__(option_strings, dest, **kwargs)  # pyright: ignore[reportUnknownArgumentType]
-
-        @override
-        def __call__(
-            self,
-            parser: argparse.ArgumentParser,
-            namespace: argparse.Namespace,
-            values: Any,
-            options_string: str | None = None,
-        ):
-            if values in [str(format) for format in SUPPORTED_CONVERT_FORMATS]:
-                setattr(namespace, self.dest, ConvertFormat.create_from_string(values))
-            else:
-                raise ValueError(f"Value {values} is not an appropriate choice for argument {options_string}")
-
     _ = parser.add_argument(
         "--convert-format",
         "-f",
-        action=ConvertFormatAction,
+        action=ConvertFormatActionCreator(SUPPORTED_CONVERT_FORMATS),
         choices=[str(format) for format in SUPPORTED_CONVERT_FORMATS],
         default=PS4_TO_PC_CONVERT_FORMAT,
         help="Specifies the input file save format and what should the output file format should be.",

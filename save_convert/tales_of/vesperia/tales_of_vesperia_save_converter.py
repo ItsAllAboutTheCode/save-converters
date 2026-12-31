@@ -7,7 +7,7 @@ import pathlib
 import struct
 import sys
 from io import BytesIO
-from typing import Any, cast, override
+from typing import cast, override
 
 from save_convert.save_converter_base import (
     NSW_TO_PC_CONVERT_FORMAT,
@@ -23,6 +23,7 @@ from save_convert.save_converter_base import (
     PS4_TO_PC_CONVERT_FORMAT,
     PS4_TO_PS3_CONVERT_FORMAT,
     ConvertFormat,
+    ConvertFormatActionCreator,
     ConvertPatchTable,
     EndianSwapSize,
     PatchCopyBytes,
@@ -643,50 +644,38 @@ def start_convert(args: argparse.Namespace):
 
 def add_commands(parser: argparse.ArgumentParser) -> None:
     parser.description = "Save Converter (PS3<->PC) for Tales of Vesperia"
+
+    parser.set_defaults(func=lambda _: parser.print_help(sys.stderr))
+
+    subparser = parser.add_subparsers()
+    convert_parser = subparser.add_parser(
+        "convert-save", description="Convert Tales of Vesperia save from source to target format", aliases=["convert"]
+    )
     # Add general connection arguments
-    _ = parser.add_argument(
+    _ = convert_parser.add_argument(
         "--input",
         "-i",
         type=pathlib.Path,
         help="Input path to save file",
         required=True,
     )
-    _ = parser.add_argument(
+    _ = convert_parser.add_argument(
         "--output",
         "-o",
         type=pathlib.Path,
         help="Output path to save file. Defaults to <input-file-path>.<target-format> if not specified",
     )
 
-    class ConvertFormatAction(argparse.Action):
-        def __init__(self, option_strings, dest, nargs=None, **kwargs):
-            if nargs is not None:
-                raise ValueError("nargs not allowed")
-            super().__init__(option_strings, dest, **kwargs)
-
-        @override
-        def __call__(
-            self,
-            parser: argparse.ArgumentParser,
-            namespace: argparse.Namespace,
-            values: Any,
-            options_string: str | None = None,
-        ):
-            if values in [str(format) for format in SUPPORTED_CONVERT_FORMATS]:
-                setattr(namespace, self.dest, ConvertFormat.create_from_string(values))
-            else:
-                raise ValueError(f"Value {values} is not an appropriate choice for argument {options_string}")
-
-    _ = parser.add_argument(
+    _ = convert_parser.add_argument(
         "--convert-format",
         "-f",
-        action=ConvertFormatAction,
+        action=ConvertFormatActionCreator(SUPPORTED_CONVERT_FORMATS),
         choices=[str(format) for format in SUPPORTED_CONVERT_FORMATS],
         help="Specifies the input file save format and what should the output file format should be."
         " Supports PS3, PS4, Switch and PC saves",
     )
 
-    _ = parser.add_argument(
+    _ = convert_parser.add_argument(
         "--patch-dlc-item-checks",
         "-p",
         action=argparse.BooleanOptionalAction,
@@ -694,7 +683,7 @@ def add_commands(parser: argparse.ArgumentParser) -> None:
         help="Patches the DLC item obtained bytes from the save file to allow the saves with incompatible DLC"
         " to be loaded (Default=True)",
     )
-    parser.set_defaults(func=start_convert)
+    convert_parser.set_defaults(func=start_convert)
 
 
 def main():

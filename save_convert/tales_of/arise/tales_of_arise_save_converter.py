@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum, IntEnum, StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, NamedTuple, TypeAlias, override
+from typing import TYPE_CHECKING, NamedTuple, TypeAlias, override
 
 from Crypto.Cipher import AES  # type: ignore[import-not-found]
 
@@ -34,6 +34,7 @@ from save_convert.save_converter_base import (
     XBOXSERIESX_TO_PS5_CONVERT_FORMAT,
     XBOXSERIESX_TO_XBOXONE_CONVERT_FORMAT,
     ConvertFormat,
+    ConvertFormatActionCreator,
     SaveBase,
     SaveConvertBase,
     SaveCryptBase,
@@ -1524,26 +1525,6 @@ class SaveDumpItemOffsetsArise(SaveBase):
 
 
 ### Start of argument parser setup
-class ConvertFormatAction(argparse.Action):
-    def __init__(self, option_strings, dest, nargs=None, **kwargs):
-        if nargs is not None:
-            raise ValueError("nargs not allowed")
-        super().__init__(option_strings, dest, **kwargs)
-
-    @override
-    def __call__(
-        self,
-        parser: argparse.ArgumentParser,
-        namespace: argparse.Namespace,
-        values: Any,
-        options_string: str | None = None,
-    ):
-        if values in [str(format) for format in SUPPORTED_CONVERT_FORMATS]:
-            setattr(namespace, self.dest, ConvertFormat.create_from_string(values))
-        else:
-            raise ValueError(f"Value {values} is not an appropriate choice for argument {options_string}")
-
-
 def add_general_arguments(parser: argparse.ArgumentParser) -> None:
     # Add general arguments
     _ = parser.add_argument(
@@ -1568,7 +1549,7 @@ def add_convert_arguments(parser: argparse.ArgumentParser) -> None:
         "--convert-format",
         "-f",
         required=True,
-        action=ConvertFormatAction,
+        action=ConvertFormatActionCreator(SUPPORTED_CONVERT_FORMATS),
         choices=[str(format) for format in SUPPORTED_CONVERT_FORMATS],
         help="Specifies the input file save format and desired the output file format.",
     )

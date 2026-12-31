@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-Tales of Eternia f Save Decrypter and Encrypter
+Tales of Eternia Remastered Save Decrypter and Encrypter
 """
 
 import argparse

@@ -15,7 +15,7 @@ from enum import Enum, StrEnum
 from io import BytesIO
 from itertools import islice
 from pathlib import Path
-from typing import NamedTuple, Protocol, override
+from typing import Any, NamedTuple, Protocol, override
 
 from save_convert.structs.marshal_struct_base import ByteorderLiteral
 from save_convert.structs.marshal_structure import MarshalStructure
@@ -90,8 +90,10 @@ class RangeNotCoveredException(Exception):
 
 
 class SaveFormat(StrEnum):
+    N3DS = "3ds"
     NSW = "nsw"
     PSP = "psp"
+    PS2 = "ps2"
     PS3 = "ps3"
     PS4 = "ps4"
     PS5 = "ps5"
@@ -104,8 +106,10 @@ class SaveFormat(StrEnum):
 BIG_ENDIAN_SAVE_PLATFORMS = [SaveFormat.PS3]
 
 LITTLE_ENDIAN_SAVE_PLATFORMS = [
+    SaveFormat.N3DS,
     SaveFormat.NSW,
     SaveFormat.PSP,
+    SaveFormat.PS2,
     SaveFormat.PS4,
     SaveFormat.PS5,
     SaveFormat.PC,
@@ -152,6 +156,34 @@ class ConvertFormat:
     def create_reverse(self) -> ConvertFormat:
         """Creates a ConvertFormat by swapping the source and target save formats"""
         return ConvertFormat(source=self.target, target=self.source)
+
+    @property
+    def reverse(self) -> ConvertFormat:
+        return self.create_reverse()
+
+
+def ConvertFormatActionCreator(supported_convert_formats: list[ConvertFormat]):
+    class _ConvertFormatAction(argparse.Action):
+        def __init__(self, option_strings, dest, nargs=None, **kwargs):
+            if nargs is not None:
+                raise ValueError("nargs not allowed")
+            super().__init__(option_strings, dest, **kwargs)
+            self._supported_convert_format = supported_convert_formats if supported_convert_formats else []
+
+        @override
+        def __call__(
+            self,
+            parser: argparse.ArgumentParser,
+            namespace: argparse.Namespace,
+            values: Any,
+            options_string: str | None = None,
+        ):
+            if values in [str(format) for format in self._supported_convert_format]:
+                setattr(namespace, self.dest, ConvertFormat.create_from_string(values))
+            else:
+                raise ValueError(f"Value {values} is not an appropriate choice for argument {options_string}")
+
+    return _ConvertFormatAction
 
 
 UNKNOWN_CONVERT_FORMAT = ConvertFormat(source=SaveFormat.UNK, target=SaveFormat.UNK)
@@ -219,6 +251,10 @@ XBOXSERIESX_TO_PSP_CONVERT_FORMAT = ConvertFormat(source=SaveFormat.XBOXSERIESX,
 PSP_TO_XBOXSERIESX_CONVERT_FORMAT = ConvertFormat(source=SaveFormat.PSP, target=SaveFormat.XBOXSERIESX)
 XBOXSERIESX_TO_XBOXONE_CONVERT_FORMAT = ConvertFormat(source=SaveFormat.XBOXSERIESX, target=SaveFormat.XBOXONE)
 XBOXONE_TO_XBOXSERIESX_CONVERT_FORMAT = ConvertFormat(source=SaveFormat.XBOXONE, target=SaveFormat.XBOXSERIESX)
+
+# Conversion formats to/from PS2
+PS2_TO_N3DS_CONVERT_FORMAT = ConvertFormat(source=SaveFormat.PS2, target=SaveFormat.N3DS)
+N3DS_TO_PS2_CONVERT_FORMAT = ConvertFormat(source=SaveFormat.N3DS, target=SaveFormat.PS2)
 
 
 class PatchOperationState(Enum):
