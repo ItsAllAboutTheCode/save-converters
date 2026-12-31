@@ -11,28 +11,28 @@ python save_converter.py tales-of-vesperia --help
 ### Example
 #### Convert PS3 -> PC Vesperia Save
 ```bash
-python save_converter.py tales-of-vesperia --convert-format=ps3-to-pc -i <path-to-ps3-save> -o <path-to-store-pc-save>
+python save_converter.py tales-of-vesperia convert --convert-format=ps3-to-pc -i <path-to-ps3-save> -o <path-to-store-pc-save>
 ```
 
 #### Convert PC -> PS3 Vesperia Save
 ```bash
-python save_converter.py tales-of-vesperia --convert-format=pc-to-ps3 -i <path-to-pc-save> -o <path-to-store-ps3-save>
+python save_converter.py tales-of-vesperia convert --convert-format=pc-to-ps3 -i <path-to-pc-save> -o <path-to-store-ps3-save>
 ```
 
 
 #### Convert NSW (Nintendo Switch) -> PC Vesperia Save
 ```bash
-python save_converter.py tales-of-vesperia --convert-format=nsw-to-pc -i <path-to-nsw-save> -o <path-to-store-pc-save>
+python save_converter.py tales-of-vesperia convert --convert-format=nsw-to-pc -i <path-to-nsw-save> -o <path-to-store-pc-save>
 ```
 
 #### Convert PC -> NSW (Nintendo Switch) Vesperia Save
 ```bash
-python save_converter.py tales-of-vesperia --convert-format=pc-to-nsw -i <path-to-pc-save> -o <path-to-store-nsw-save>
+python save_converter.py tales-of-vesperia convert --convert-format=pc-to-nsw -i <path-to-pc-save> -o <path-to-store-nsw-save>
 ```
 
 Example of PC to Switch conversion
 ```bash
-python save_converter.py tales-of-vesperia --convert-format=pc-to-nsw -i "<Steam-folder>/userdata/<user-id>/738540/remote/TLSaveData0_12" -o "<SwitchRoot>/<SavePath>/TLSaveData0-00"
+python save_converter.py tales-of-vesperia convert --convert-format=pc-to-nsw -i "<Steam-folder>/userdata/<user-id>/738540/remote/TLSaveData0_12" -o "<SwitchRoot>/<SavePath>/TLSaveData0-00"
 ```
 
 ---
