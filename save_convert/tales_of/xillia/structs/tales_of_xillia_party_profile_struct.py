@@ -62,6 +62,7 @@ class PARTY_PROFILE_SAVE_DATA(FillEndianSwapStructure):  #  type: ignore[metacla
             OffsetField(0x268, ("mLocationStayTime", c_uint64)),  # offset abs=0x498
             OffsetField(0x270, ("mTotalBlackFeatherCount", c_uint32)),  # offset rel 0x270, abs=0x4A0
         ]
+        _explicit_endian_fields_ = {"mFameFlag": "little"}
 
     class EventListData(FillEndianSwapStructure):  #  type: ignore[metaclass]
         """

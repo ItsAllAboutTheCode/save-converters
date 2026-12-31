@@ -31,7 +31,7 @@ def loglevel_func_wrapper(
         ],
     ) -> Callable[[FrontendArgs, tuple[Any], Any], Any]:
         def wrapper(args: FrontendArgs, /, *pos_args: tuple[Any], **kwargs: Any) -> Any:
-            if hasattr(args, 'loglevel') and args.loglevel:
+            if hasattr(args, "loglevel") and args.loglevel:
                 logger.setLevel(args.loglevel)
             return func(args, *pos_args, **kwargs)
 

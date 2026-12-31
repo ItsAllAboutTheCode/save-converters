@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import (
     TYPE_CHECKING,
     Any,
+    ClassVar,
     Literal,
     cast,
 )
@@ -73,7 +74,8 @@ class MarshalStructBase(Structure):
     to/from bytes and to/from a python dictionary
     """
 
-    pass
+    # Specifies the endianess to use for specified fields in case it differents from the platform native endianess
+    _explicit_endian_fields_: ClassVar[dict[str | int, ByteorderLiteral]] = {}
 
 
 class MarshalUnionBase(Union):
@@ -147,8 +149,8 @@ def assert_struct_size(struct_type: type[MarshalStructBase], size_in_bytes: int)
     if __debug__:
         if sizeof(struct_type) != size_in_bytes:
             field_log_list: list[str] = []
-            for field in struct_type._fields_:
-                field_desc: CField = getattr(struct_type, field[0])
+            for field_tup in struct_type._fields_:
+                field_desc: CField = getattr(struct_type, field_tup[0])
                 field_log_list.append(f"{field_desc.name} | 0x{field_desc.byte_offset:X} | 0x{field_desc.byte_size:X}")
             raise AssertionError(
                 f"Struct {struct_type.__name__} is not expected size: 0x{size_in_bytes:X}\n"

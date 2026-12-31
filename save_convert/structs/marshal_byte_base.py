@@ -152,9 +152,11 @@ class MarshalStructByteBase(MarshalStructBase):
             field_type: type[Any] = cast(type[Any], field_desc.type)
             field_size = field_desc.byte_size
 
+            override_byteorder = self._explicit_endian_fields_.get(field_name, byteorder)
+
             result = self._field_to_bytes(
                 output_data=output_data,
-                byteorder=byteorder,
+                byteorder=override_byteorder,
                 field_name_or_index=field_name,
                 field_type=field_type,
                 field_byte_size=field_size,
@@ -356,11 +358,15 @@ class MarshalStructByteBase(MarshalStructBase):
             field_type: type[Any] = cast(type[Any], field_desc.type)
             field_size: int = field_desc.byte_size
 
+            override_byteorder = output_struct._explicit_endian_fields_.get(field_name, byteorder)
+            if override_byteorder != byteorder:
+                LOGGER.debug(f"Byteorder for field {field_name} has been overriden with '{override_byteorder}'")
+
             # Grab the next field descriptor if available
             next_field_desc: CField | None = getattr(type(output_struct), next_field[0]) if next_field else None
             result = MarshalStructByteBase._field_from_bytes(
                 curr_data_view=curr_data_view,
-                byteorder=byteorder,
+                byteorder=override_byteorder,
                 field_name_or_index=field_name,
                 field_type=field_type,
                 field_byte_size=field_size,
@@ -443,7 +449,6 @@ class MarshalStructByteBase(MarshalStructBase):
         field_desc: CField | None,
         next_field_desc: CField | None,
     ) -> _BytesConvertResult:
-
         if issubclass(field_type, MarshalStructByteBase) or issubclass(field_type, MarshalUnionByteBase):
             if is_struct := issubclass(field_type, MarshalStructByteBase):
                 result = field_type._struct_from_bytes(curr_data_view, field_value, byteorder)
